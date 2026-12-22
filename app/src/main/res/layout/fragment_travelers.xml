@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/sky_bg">
+    <androidx.core.widget.NestedScrollView android:id="@+id/scroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true" android:clipToPadding="false">
+        <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="14dp" android:paddingBottom="24dp" >
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" style="@style/Sky.Card" >
+                <LinearLayout android:id="@+id/routes" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" >
+                </LinearLayout>
+            </LinearLayout>
+            <Space android:layout_width="match_parent" android:layout_height="18dp" />
+            <TextView style="@style/Sky.Text.Heading" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Thông tin người đặt vé" />
+            <Space android:layout_width="match_parent" android:layout_height="4dp" />
+            <TextView style="@style/Sky.Text.Subtle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Mã đặt chỗ và vé điện tử sẽ hiển thị cùng thông tin liên hệ này." />
+            <Space android:layout_width="match_parent" android:layout_height="8dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" style="@style/Sky.Card" >
+                <com.google.android.material.textfield.TextInputLayout android:id="@+id/nameBox" style="@style/Sky.Field" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Họ và tên người đặt vé" >
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapWords" android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout android:id="@+id/emailBox" style="@style/Sky.Field" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email nhận xác nhận" >
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/email" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textEmailAddress" android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout android:id="@+id/phoneBox" style="@style/Sky.Field" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Số điện thoại liên hệ" >
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/phone" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="phone" android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+            <Space android:layout_width="match_parent" android:layout_height="16dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" >
+                    <TextView android:id="@+id/passengerHeading" style="@style/Sky.Text.Subheading" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Thông tin hành khách" />
+                </LinearLayout>
+                <com.google.android.material.button.MaterialButton android:id="@+id/directory" style="@style/Sky.Button.Link" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Danh bạ" android:minHeight="38dp" />
+            </LinearLayout>
+            <TextView android:id="@+id/travelerHint" style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <Space android:layout_width="match_parent" android:layout_height="8dp" />
+            <LinearLayout android:id="@+id/passengerRows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" >
+            </LinearLayout>
+            <Space android:layout_width="match_parent" android:layout_height="10dp" />
+            <TextView android:id="@+id/passengerError" style="@style/Sky.Text.Error" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
+            <TextView style="@style/Sky.Text.Heading" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chọn hành lý ký gửi" />
+            <Space android:layout_width="match_parent" android:layout_height="4dp" />
+            <TextView style="@style/Sky.Text.Subtle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Định mức theo hạng vé và từng hành khách." />
+            <Space android:layout_width="match_parent" android:layout_height="7dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" style="@style/Sky.Panel" >
+                <TextView android:id="@+id/bagSummary" style="@style/Sky.Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                <Space android:layout_width="match_parent" android:layout_height="8dp" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/bags" style="@style/Sky.Button.Secondary" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chọn gói hành lý" />
+            </LinearLayout>
+            <Space android:layout_width="match_parent" android:layout_height="16dp" />
+            <TextView style="@style/Sky.Text.Heading" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chọn chỗ ngồi" />
+            <Space android:layout_width="match_parent" android:layout_height="6dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" style="@style/Sky.Panel" >
+                <TextView android:id="@+id/seatSummary" style="@style/Sky.Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                <Space android:layout_width="match_parent" android:layout_height="8dp" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/seats" style="@style/Sky.Button.Secondary" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chọn ghế trên sơ đồ bay" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+    <LinearLayout android:id="@+id/footer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp" android:background="@color/white" android:elevation="5dp">
+        <TextView android:id="@+id/summaryLabel" style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tổng thanh toán" />
+        <TextView android:id="@+id/total" style="@style/Sky.Text.Price" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <Space android:layout_width="match_parent" android:layout_height="6dp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/next" style="@style/Sky.Button.Primary" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tiếp tục thanh toán  →" />
+    </LinearLayout>
+</LinearLayout>

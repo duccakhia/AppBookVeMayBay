@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:id="@+id/main" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/sky_bg">
+    <LinearLayout android:id="@+id/header" android:layout_width="match_parent" android:layout_height="64dp" android:background="@color/sky_bg" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="10dp" android:paddingEnd="10dp" android:elevation="2dp">
+        <ImageButton android:id="@+id/back" style="@style/Sky.HeaderAction" android:layout_width="44dp" android:layout_height="44dp" android:contentDescription="@string/back" android:src="@drawable/ic_back" />
+        <ImageView android:id="@+id/brand" android:layout_width="43dp" android:layout_height="32dp" android:layout_marginEnd="9dp" android:scaleType="fitCenter" android:importantForAccessibility="no" android:src="@drawable/brand" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/title" style="@style/Sky.Text.Heading" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2" />
+            <TextView android:id="@+id/subtitle" style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" />
+        </LinearLayout>
+        <ImageButton android:id="@+id/alerts" style="@style/Sky.HeaderAction" android:layout_width="44dp" android:layout_height="44dp" android:contentDescription="@string/notifications" android:src="@drawable/bell" />
+        <com.google.android.material.imageview.ShapeableImageView android:id="@+id/avatar" android:layout_width="44dp" android:layout_height="44dp" android:padding="5dp" android:layout_marginEnd="4dp" android:scaleType="centerCrop" android:contentDescription="@string/account" android:focusable="true" android:clickable="true" android:src="@drawable/profile_demo" app:shapeAppearanceOverlay="@style/Sky.Avatar" />
+    </LinearLayout>
+    <androidx.fragment.app.FragmentContainerView android:id="@+id/nav_host" android:name="androidx.navigation.fragment.NavHostFragment" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" app:defaultNavHost="true" app:navGraph="@navigation/sky_nav" />
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/navigation"
+        style="@style/Widget.MaterialComponents.BottomNavigationView"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:background="@color/white"
+        android:minHeight="0dp"
+        app:backgroundTint="@color/white"
+        app:itemIconGravity="top"
+        app:itemIconSize="21dp"
+        app:itemIconTint="@color/sky_nav_item"
+        app:itemPaddingBottom="4dp"
+        app:itemPaddingTop="5dp"
+        app:itemTextAppearanceActive="@style/Sky.NavLabel"
+        app:itemTextAppearanceInactive="@style/Sky.NavLabel"
+        app:itemTextColor="@color/sky_nav_item"
+        app:labelMaxLines="2"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/main_navigation" />
+</LinearLayout>

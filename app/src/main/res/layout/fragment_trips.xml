@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/sky_bg">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingTop="14dp" android:paddingBottom="7dp">
+        <TextView style="@style/Sky.Text.Hero" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Đơn đặt chỗ" />
+        <Space android:layout_width="match_parent" android:layout_height="4dp" />
+        <TextView style="@style/Sky.Text.Subtle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Quản lý hành trình của bạn" />
+        <com.google.android.material.textfield.TextInputLayout android:id="@+id/queryBox" style="@style/Sky.Field" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Tìm mã đặt chỗ hoặc chặng bay" app:startIconDrawable="@drawable/search">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/query" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="text" android:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <Space android:layout_width="match_parent" android:layout_height="10dp" />
+        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none" android:clipToPadding="false" android:fillViewport="false">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" >
+                <com.google.android.material.button.MaterialButton android:id="@+id/upcoming" style="@style/Sky.Button.Pill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sắp tới" android:layout_marginEnd="8dp" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/history" style="@style/Sky.Button.Pill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Đã hoàn thành" android:layout_marginEnd="8dp" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/cancelled" style="@style/Sky.Button.Pill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Đã hủy" />
+            </LinearLayout>
+        </HorizontalScrollView>
+        <Space android:layout_width="match_parent" android:layout_height="9dp" />
+        <LinearLayout android:id="@+id/reminderPanel" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" style="@style/Sky.Panel" >
+            <TextView android:id="@+id/reminderTitle" style="@style/Sky.Text.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Nhắc nhở làm thủ tục" />
+            <TextView android:id="@+id/reminder" style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Mở check-in trực tuyến trước giờ bay 24 tiếng." />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/empty" style="@style/Sky.Text.Empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/list" android:layout_width="match_parent" android:layout_height="0dp" android:clipToPadding="false" android:layout_weight="1" android:paddingHorizontal="16dp" android:paddingTop="5dp" android:paddingBottom="16dp" />
+    <LinearLayout android:id="@+id/emptyActions" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone" android:paddingHorizontal="16dp">
+        <com.google.android.material.button.MaterialButton android:id="@+id/search" style="@style/Sky.Button.Link" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tìm chuyến bay" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/support" style="@style/Sky.Button.Link" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Liên hệ hỗ trợ" />
+    </LinearLayout>
+</LinearLayout>

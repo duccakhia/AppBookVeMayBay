@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools">
+    <color name="white">#FFFFFF</color>
+    <color name="sky_bg">#F8F9FF</color>
+    <color name="sky_ink">#0B1C30</color>
+    <color name="sky_body">#434655</color>
+    <color name="sky_muted">#545F73</color>
+    <color name="sky_border">#DCE5F5</color>
+    <color name="sky_panel">#EFF4FF</color>
+    <color name="sky_soft">#DCE9FF</color>
+    <color name="sky_tint">#E5EEFF</color>
+    <color name="sky_primary">#2563EB</color>
+    <color name="sky_deep">#004AC6</color>
+    <color name="sky_navy">#17253F</color>
+    <color name="sky_orange">#FFDCB5</color>
+    <color name="sky_gold">#784B00</color>
+    <color name="sky_error">#BA1A1A</color>
+    <color name="sky_success">#006F57</color>
+</resources>

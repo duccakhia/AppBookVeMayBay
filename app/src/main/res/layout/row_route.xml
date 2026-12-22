@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" >
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:id="@+id/airlineIcon" android:layout_width="30dp" android:layout_height="30dp" android:src="@drawable/ic_plane" android:scaleType="centerCrop" android:importantForAccessibility="no" android:background="@drawable/sky_panel" android:padding="5dp" android:layout_marginEnd="8dp" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" >
+            <TextView android:id="@+id/airline" style="@style/Sky.Text.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <TextView android:id="@+id/service" style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        </LinearLayout>
+        <TextView android:id="@+id/badge" style="@style/Sky.Text.Status"  android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/sky_pill" android:paddingHorizontal="7dp" android:paddingVertical="4dp" />
+    </LinearLayout>
+    <Space android:layout_width="match_parent" android:layout_height="12dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" style="@style/Sky.Panel" >
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" >
+                <TextView android:id="@+id/departure" style="@style/Sky.Text.Heading" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                <TextView android:id="@+id/origin" style="@style/Sky.Text.Status" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                <TextView android:id="@+id/originCity" style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" >
+                <TextView android:id="@+id/duration" style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" />
+                <TextView android:id="@+id/line" style="@style/Sky.Text.Status" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="─  ✈  ─" android:gravity="center" />
+                <TextView android:id="@+id/direct" style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" >
+                <TextView android:id="@+id/arrival" style="@style/Sky.Text.Heading" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" />
+                <TextView android:id="@+id/destination" style="@style/Sky.Text.Status" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" />
+                <TextView android:id="@+id/destinationCity" style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <Space android:layout_width="match_parent" android:layout_height="8dp" />
+    <TextView android:id="@+id/extras" style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" />
+</LinearLayout>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" style="@style/Sky.Card" android:layout_marginBottom="10dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" >
+            <ImageView android:id="@+id/photo" android:layout_width="64dp" android:layout_height="64dp" android:scaleType="centerCrop" android:importantForAccessibility="no" android:layout_marginEnd="12dp" android:background="@drawable/sky_panel" android:clipToOutline="true" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" >
+            <TextView android:id="@+id/category" style="@style/Sky.Text.Eyebrow" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <Space android:layout_width="match_parent" android:layout_height="3dp" />
+            <TextView android:id="@+id/title" style="@style/Sky.Text.Subheading" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <Space android:layout_width="match_parent" android:layout_height="4dp" />
+            <TextView android:id="@+id/description" style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        </LinearLayout>
+    </LinearLayout>
+    <Space android:layout_width="match_parent" android:layout_height="8dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginEnd="8dp">
+            <TextView android:id="@+id/code" style="@style/Sky.Text.Status" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="8dp" android:background="@drawable/sky_pill" />
+        </LinearLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/apply" style="@style/Sky.Button.Secondary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Lưu mã" />
+    </LinearLayout>
+</LinearLayout>

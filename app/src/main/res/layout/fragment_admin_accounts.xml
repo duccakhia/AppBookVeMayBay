@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/sky_bg" android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="10dp" android:paddingBottom="8dp">
+    <com.google.android.material.textfield.TextInputLayout style="@style/Sky.Field" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Tìm theo họ tên hoặc email">
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/search" android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:imeOptions="actionSearch" />
+    </com.google.android.material.textfield.TextInputLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <com.google.android.material.button.MaterialButton android:id="@+id/all" style="@style/Sky.Button.Link" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Tất cả" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/users" style="@style/Sky.Button.Link" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="USER" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/admins" style="@style/Sky.Button.Link" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="ADMIN" />
+    </LinearLayout>
+    <TextView android:id="@+id/empty" style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:padding="12dp" android:text="Không có tài khoản phù hợp" android:visibility="gone" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:paddingBottom="12dp" />
+</LinearLayout>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginBottom="8dp" style="@style/Sky.Card">
+    <TextView android:id="@+id/code" style="@style/Sky.Text.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Mã đặt chỗ" />
+    <TextView android:id="@+id/meta" style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chủ tài khoản · thời điểm" />
+    <TextView android:id="@+id/status" style="@style/Sky.Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Trạng thái" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/detail" style="@style/Sky.Button.Link" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Xem chi tiết" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/cancel" style="@style/Sky.Button.Link" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Hủy đơn" />
+</LinearLayout>

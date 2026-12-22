@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="22dp" android:paddingTop="6dp" android:paddingBottom="12dp">
+    <com.google.android.material.textfield.TextInputLayout android:id="@+id/adultsBox" style="@style/Sky.Field" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Người lớn · từ 12 tuổi" >
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/adults" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout><com.google.android.material.textfield.TextInputLayout android:id="@+id/childrenBox" style="@style/Sky.Field" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Trẻ em · 2–11 tuổi" >
+    <com.google.android.material.textfield.TextInputEditText android:id="@+id/children" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:maxLines="1" />
+</com.google.android.material.textfield.TextInputLayout><com.google.android.material.textfield.TextInputLayout android:id="@+id/infantsBox" style="@style/Sky.Field" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Em bé · dưới 2 tuổi" >
+<com.google.android.material.textfield.TextInputEditText android:id="@+id/infants" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:maxLines="1" />
+</com.google.android.material.textfield.TextInputLayout>
+</LinearLayout>

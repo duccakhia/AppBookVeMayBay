@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools"><item android:id="@+id/home" android:icon="@drawable/nav_home" android:title="@string/home" />
+<item android:id="@+id/trips" android:icon="@drawable/nav_trips" android:title="@string/trips" />
+<item android:id="@+id/offers" android:icon="@drawable/nav_offers" android:title="@string/offers" />
+<item android:id="@+id/account" android:icon="@drawable/nav_account" android:title="@string/account" /></menu>
