@@ -92,7 +92,7 @@ class SkyRepository(context: Context) {
     suspend fun saveAirport(actor: Long, row: AirportEntity) = db.withTransaction {
         requirePermission(actor, Permission.MANAGE_CATALOG)
         if (!row.code.matches(Regex("[A-Z0-9]{3}") ) || row.name.isBlank() || row.city.isBlank() || row.country.isBlank())
-            throw SkyException(null, "Mã IATA 3 ký tự, tên sân bay, thành phố và quốc gia là bắt buộc.")
+            throw SkyException(null, "Mã IATA 3 ký tự,tên sân bay, thành phố và quốc gia là bắt buộc")
         val old = dao.watchAirports("").first().firstOrNull { it.code == row.code }
         if (old == null) dao.insertAirport(row) else dao.updateAirport(row)
         logActivity(actor, if (old == null) "AIRPORT_CREATED" else "AIRPORT_UPDATED", "airport", row.code, "${row.code} · ${row.name}")
