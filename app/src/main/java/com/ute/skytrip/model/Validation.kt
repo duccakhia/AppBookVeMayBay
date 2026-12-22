@@ -28,7 +28,7 @@ fun personErrors(person: Person, category: String? = null, first: LocalDate = to
         category == "Trẻ em" && (Period.between(birth, first).years < 2 || Period.between(birth, last).years >= 12) -> put("birth", "Trẻ em phải từ 2 đến dưới 12 tuổi trong suốt hành trình.")
         category == "Em bé" && Period.between(birth, last).years >= 2 -> put("birth", "Em bé phải dưới 2 tuổi trong suốt hành trình.")
     }
-    if (person.nationality.trim().length !in 2..40) put("nationality", "Nhập quốc tịch.")
+    if (person.nationality.trim().length !in 2..40) put("nationality", "Nhập quốc tịch")
     if (person.document.isNotBlank() && !person.document.matches(Regex("[A-Za-z0-9]{6,20}"))) {
         put("document", "Dùng 6–20 chữ cái hoặc chữ số.")
     }
