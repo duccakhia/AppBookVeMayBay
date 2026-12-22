@@ -1,0 +1,20 @@
+*.iml
+.gradle/
+.kotlin/
+.idea/
+local.properties
+.DS_Store
+Thumbs.db
+/build
+/app/build
+/captures
+.externalNativeBuild
+.cxx
+
+# Keystore & thong tin ky app
+*.jks
+*.keystore
+
+# File dong goi app
+*.apk
+*.aab
