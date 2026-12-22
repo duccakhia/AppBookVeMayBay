@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:id="@+id/sky_nav" app:startDestination="@id/home">
+    <fragment android:id="@+id/home" android:name="com.ute.skytrip.ui.HomeFragment" android:label="Trang chủ" />
+    <fragment android:id="@+id/results" android:name="com.ute.skytrip.ui.ResultsFragment" android:label="Kết quả tìm kiếm" />
+    <fragment android:id="@+id/filters" android:name="com.ute.skytrip.ui.FiltersFragment" android:label="Bộ lọc chuyến bay" />
+    <fragment android:id="@+id/fare" android:name="com.ute.skytrip.ui.FareFragment" android:label="Chi tiết chuyến bay" />
+    <fragment android:id="@+id/travelers" android:name="com.ute.skytrip.ui.TravelersFragment" android:label="Thông tin hành khách" />
+    <fragment android:id="@+id/seat" android:name="com.ute.skytrip.ui.SeatFragment" android:label="Chọn chỗ ngồi" />
+    <fragment android:id="@+id/bags" android:name="com.ute.skytrip.ui.BagFragment" android:label="Hành lý ký gửi" />
+    <fragment android:id="@+id/payment" android:name="com.ute.skytrip.ui.PaymentFragment" android:label="Thanh toán" />
+    <fragment android:id="@+id/trips" android:name="com.ute.skytrip.ui.TripsFragment" android:label="Đơn đặt chỗ" />
+    <fragment android:id="@+id/booking" android:name="com.ute.skytrip.ui.BookingFragment" android:label="Chi tiết đơn đặt chỗ" />
+    <fragment android:id="@+id/ticket" android:name="com.ute.skytrip.ui.TicketFragment" android:label="Vé điện tử" />
+    <fragment android:id="@+id/boarding" android:name="com.ute.skytrip.ui.TicketFragment" android:label="Thẻ lên máy bay" />
+    <fragment android:id="@+id/offers" android:name="com.ute.skytrip.ui.OffersFragment" android:label="Ưu đãi" />
+    <fragment android:id="@+id/offer" android:name="com.ute.skytrip.ui.OfferFragment" android:label="Chi tiết ưu đãi" />
+    <fragment android:id="@+id/account" android:name="com.ute.skytrip.ui.AccountFragment" android:label="Tài khoản" />
+    <fragment android:id="@+id/adminDashboard" android:name="com.ute.skytrip.ui.AdminDashboardFragment" android:label="Quản trị SkyTrip" />
+    <fragment android:id="@+id/adminAccounts" android:name="com.ute.skytrip.ui.AdminAccountsFragment" android:label="Quản lý tài khoản" />
+    <fragment android:id="@+id/adminBookings" android:name="com.ute.skytrip.ui.AdminBookingsFragment" android:label="Quản lý đơn đặt vé" />
+    <fragment android:id="@+id/adminCatalog" android:name="com.ute.skytrip.ui.AdminCatalogFragment" android:label="Danh mục bay" />
+    <fragment android:id="@+id/adminActivity" android:name="com.ute.skytrip.ui.AdminActivityLogFragment" android:label="Nhật ký hoạt động" />
+    <fragment android:id="@+id/auth" android:name="com.ute.skytrip.ui.AuthFragment" android:label="Đăng nhập &amp; Đăng ký" />
+    <fragment android:id="@+id/profile" android:name="com.ute.skytrip.ui.PersonEditorFragment" android:label="Chỉnh sửa hồ sơ" />
+    <fragment android:id="@+id/passengers" android:name="com.ute.skytrip.ui.PassengersFragment" android:label="Thông tin khách hàng" />
+    <fragment android:id="@+id/passenger" android:name="com.ute.skytrip.ui.PersonEditorFragment" android:label="Thông tin hành khách" />
+    <fragment android:id="@+id/settings" android:name="com.ute.skytrip.ui.SettingsFragment" android:label="Cài đặt" />
+    <fragment android:id="@+id/notifications" android:name="com.ute.skytrip.ui.NotificationsFragment" android:label="Thông báo" />
+    <fragment android:id="@+id/options" android:name="com.ute.skytrip.ui.OptionsFragment" android:label="SkyTrip" />
+    <fragment android:id="@+id/support" android:name="com.ute.skytrip.ui.SupportFragment" android:label="Hỗ trợ SkyTrip" />
+    <fragment android:id="@+id/membership" android:name="com.ute.skytrip.ui.MembershipFragment" android:label="Hội viên SkyTrip" />
+</navigation>

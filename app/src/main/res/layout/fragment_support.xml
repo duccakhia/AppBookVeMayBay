@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/sky_bg">
+    <androidx.core.widget.NestedScrollView android:id="@+id/scroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true" android:clipToPadding="false">
+        <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="14dp" android:paddingBottom="24dp" >
+            <TextView style="@style/Sky.Text.Hero" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chúng tôi có thể giúp gì?" />
+            <Space android:layout_width="match_parent" android:layout_height="4dp" />
+            <TextView style="@style/Sky.Text.Subtle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tra cứu đơn, hành lý và yêu cầu đổi hoặc hủy vé." />
+            <Space android:layout_width="match_parent" android:layout_height="10dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" style="@style/Sky.Panel" >
+                <TextView style="@style/Sky.Text.Eyebrow" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="TRUNG TÂM HỖ TRỢ MÔ PHỎNG" />
+                <TextView style="@style/Sky.Text.Subtle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Yêu cầu được lưu vào mục Thông báo trên thiết bị." />
+            </LinearLayout>
+            <Space android:layout_width="match_parent" android:layout_height="12dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" style="@style/Sky.Card" >
+                <com.google.android.material.textfield.TextInputLayout android:id="@+id/codeBox" style="@style/Sky.Field" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Mã đặt chỗ (tùy chọn)" >
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/code" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapCharacters" android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout android:id="@+id/messageBox" style="@style/Sky.Field" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nội dung cần hỗ trợ" >
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/message" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textMultiLine|textCapSentences" android:maxLines="5" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <Space android:layout_width="match_parent" android:layout_height="8dp" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/send" style="@style/Sky.Button.Primary" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gửi yêu cầu hỗ trợ" />
+            </LinearLayout>
+            <Space android:layout_width="match_parent" android:layout_height="12dp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/notifications" style="@style/Sky.Button.Link" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Xem thông báo" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

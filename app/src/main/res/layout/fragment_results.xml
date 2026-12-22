@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/sky_bg">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingTop="10dp">
+        <TextView android:id="@+id/leg" style="@style/Sky.Text.Eyebrow" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" />
+        <Space android:layout_width="match_parent" android:layout_height="4dp" />
+        <TextView android:id="@+id/route" style="@style/Sky.Text.Subheading" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" />
+        <TextView android:id="@+id/subtitle" style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" />
+        <Space android:layout_width="match_parent" android:layout_height="10dp" />
+        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none" android:clipToPadding="false" android:fillViewport="false">
+            <LinearLayout android:id="@+id/dates" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingBottom="4dp">
+            </LinearLayout>
+        </HorizontalScrollView>
+        <Space android:layout_width="match_parent" android:layout_height="7dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" >
+            <com.google.android.material.button.MaterialButton android:id="@+id/filter" style="@style/Sky.Button.Pill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Bộ lọc" android:layout_marginEnd="8dp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/sort" style="@style/Sky.Button.Pill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sắp xếp" android:layout_marginEnd="8dp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/direct" style="@style/Sky.Button.Pill" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Bay thẳng" android:layout_weight="1" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" >
+                <TextView android:id="@+id/count" style="@style/Sky.Text.Subheading" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            </LinearLayout>
+            <com.google.android.material.button.MaterialButton android:id="@+id/compare" style="@style/Sky.Button.Link" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="So sánh giá" android:minHeight="38dp" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/empty" style="@style/Sky.Text.Empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/list" android:layout_width="match_parent" android:layout_height="0dp" android:clipToPadding="false" android:layout_weight="1" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="3dp" android:paddingBottom="16dp" />
+    <LinearLayout android:id="@+id/emptyActions" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone" android:paddingHorizontal="16dp" android:paddingBottom="12dp">
+        <com.google.android.material.button.MaterialButton android:id="@+id/clear" style="@style/Sky.Button.Secondary" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Đặt lại bộ lọc" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/backToSearch" style="@style/Sky.Button.Link" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Sửa tìm kiếm" />
+    </LinearLayout>
+</LinearLayout>

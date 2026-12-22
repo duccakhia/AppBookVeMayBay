@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/sky_bg">
+    <androidx.core.widget.NestedScrollView android:id="@+id/scroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true" android:clipToPadding="false">
+        <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="14dp" android:paddingBottom="24dp" >
+            <LinearLayout android:id="@+id/photoArea" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal" android:visibility="gone">
+                <com.google.android.material.imageview.ShapeableImageView  android:id="@+id/avatar"  android:layout_width="88dp" android:layout_height="88dp" android:src="@drawable/profile_demo" android:scaleType="centerCrop" app:shapeAppearanceOverlay="@style/Sky.Avatar" android:importantForAccessibility="no" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/pickAvatar" style="@style/Sky.Button.Link" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Thay đổi ảnh đại diện" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" style="@style/Sky.Panel" >
+                <TextView android:id="@+id/contextLabel" style="@style/Sky.Text.Status" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            </LinearLayout>
+            <Space android:layout_width="match_parent" android:layout_height="10dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" style="@style/Sky.Card" >
+                <TextView style="@style/Sky.Text.Subheading" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Thông tin cá nhân" />
+                <TextView style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Nhập đúng thông tin trên giấy tờ tùy thân." />
+                <com.google.android.material.textfield.TextInputLayout android:id="@+id/nameBox" style="@style/Sky.Field" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Họ và tên" >
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapWords" android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout android:id="@+id/birthBox" style="@style/Sky.Field" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Ngày sinh · dd/MM/yyyy" >
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/birth" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="date" android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <Space android:layout_width="match_parent" android:layout_height="8dp" />
+                <TextView style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Giới tính" />
+                <RadioGroup android:id="@+id/gender" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+                <com.google.android.material.textfield.TextInputLayout android:id="@+id/nationalityBox" style="@style/Sky.Field" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Quốc tịch" >
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/nationality" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapWords" android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <LinearLayout android:id="@+id/identity" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" >
+                    <Space android:layout_width="match_parent" android:layout_height="8dp" />
+                    <TextView style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Giấy tờ tùy thân (tùy chọn)" />
+                    <RadioGroup android:id="@+id/kind" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+                    <com.google.android.material.textfield.TextInputLayout android:id="@+id/documentBox" style="@style/Sky.Field" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Số giấy tờ" >
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/document" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapCharacters" android:maxLines="1" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/contact" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" >
+                    <com.google.android.material.textfield.TextInputLayout android:id="@+id/emailBox" style="@style/Sky.Field" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email" >
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/email" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textEmailAddress" android:maxLines="1" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout android:id="@+id/phoneBox" style="@style/Sky.Field" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Số điện thoại" >
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/phone" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="phone" android:maxLines="1" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+                <com.google.android.material.checkbox.MaterialCheckBox android:id="@+id/savePerson" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Lưu hành khách vào danh bạ" android:textColor="@color/sky_ink" />
+                <TextView android:id="@+id/error" style="@style/Sky.Text.Error" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+    <LinearLayout android:id="@+id/footer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp" android:background="@color/white" android:elevation="5dp">
+        <com.google.android.material.button.MaterialButton android:id="@+id/save" style="@style/Sky.Button.Primary" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Lưu thay đổi" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/cancel" style="@style/Sky.Button.Link" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Hủy" />
+    </LinearLayout>
+</LinearLayout>

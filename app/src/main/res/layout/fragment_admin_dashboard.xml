@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/sky_bg">
+    <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+            <TextView style="@style/Sky.Text.Hero" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Quản trị SkyTrip" />
+            <TextView android:id="@+id/adminName" style="@style/Sky.Text.Subtle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tổng quan hệ thống" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" style="@style/Sky.Card" android:layout_marginTop="14dp">
+                <TextView android:id="@+id/stats" style="@style/Sky.Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Đang tải thống kê…" />
+            </LinearLayout>
+            <com.google.android.material.button.MaterialButton android:id="@+id/accounts" style="@style/Sky.Button.Primary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Quản lý tài khoản" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/bookings" style="@style/Sky.Button.Secondary" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Quản lý đơn đặt vé" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/catalog" style="@style/Sky.Button.Secondary" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Danh mục chuyến bay" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/activity" style="@style/Sky.Button.Link" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Nhật ký hoạt động" />
+            <TextView style="@style/Sky.Text.Heading" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Hoạt động gần đây" android:layout_marginTop="8dp" />
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/recent" android:layout_width="match_parent" android:layout_height="wrap_content" android:nestedScrollingEnabled="false" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/logout" style="@style/Sky.Button.Link" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Đăng xuất" />
+            <TextView style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="Phân quyền cục bộ trên thiết bị, không thay thế xác thực backend." />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

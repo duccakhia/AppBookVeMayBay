@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" style="@style/Sky.Card" android:layout_marginBottom="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/sky_gradient" android:padding="15dp">
+        <TextView android:id="@+id/airline" style="@style/Sky.Text.White" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <Space android:layout_width="match_parent" android:layout_height="5dp" />
+        <TextView android:id="@+id/route" style="@style/Sky.Text.LargeWhite" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <Space android:layout_width="match_parent" android:layout_height="4dp" />
+        <TextView android:id="@+id/schedule" style="@style/Sky.Text.WhiteSmall" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <Space android:layout_width="match_parent" android:layout_height="10dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" style="@style/Sky.Panel" >
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" >
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginEnd="8dp">
+                <TextView style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ngày bay" />
+                <TextView android:id="@+id/date" style="@style/Sky.Text.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginEnd="8dp">
+                <TextView style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Cửa" />
+                <TextView android:id="@+id/gate" style="@style/Sky.Text.Status" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginEnd="8dp">
+                <TextView style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Lên máy bay" />
+                <TextView android:id="@+id/boarding" style="@style/Sky.Text.Status" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" >
+                <TextView style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ghế" />
+                <TextView android:id="@+id/seat" style="@style/Sky.Text.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <Space android:layout_width="match_parent" android:layout_height="10dp" />
+    <TextView android:id="@+id/passenger" style="@style/Sky.Text.Subheading" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <TextView android:id="@+id/fare" style="@style/Sky.Text.Subtle" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <Space android:layout_width="match_parent" android:layout_height="8dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" style="@style/Sky.Panel" >
+        <TextView android:id="@+id/baggage" style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <Space android:layout_width="match_parent" android:layout_height="12dp" />
+    <View  android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/sky_border" />
+    <Space android:layout_width="match_parent" android:layout_height="8dp" />
+    <ImageView android:id="@+id/qr" android:layout_width="164dp" android:layout_height="164dp"  android:importantForAccessibility="no" android:scaleType="fitCenter" android:layout_gravity="center_horizontal" />
+    <Space android:layout_width="match_parent" android:layout_height="4dp" />
+    <TextView android:id="@+id/ticketNumber" style="@style/Sky.Text.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" />
+    <TextView style="@style/Sky.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Mã minh họa SkyTrip" android:gravity="center" />
+</LinearLayout>
