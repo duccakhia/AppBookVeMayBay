@@ -44,4 +44,5 @@ class TravelTest {
         assertEquals(sorted.map { it.nominalPrice }.sorted(), sorted.map { it.nominalPrice })
         assertTrue(FlightFilter(maxPrice = 1).apply(flights, Fare.SAVER).isEmpty())
     }
+    //...
 }
