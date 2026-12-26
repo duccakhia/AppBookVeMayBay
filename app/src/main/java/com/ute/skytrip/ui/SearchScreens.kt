@@ -3,6 +3,7 @@ package com.ute.skytrip.ui
 import android.os.Bundle
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import com.ute.skytrip.FlightFilter
 import com.ute.skytrip.R
 import com.ute.skytrip.Sort
@@ -213,6 +214,12 @@ class ResultsFragment : SkyFragment<FragmentResultsBinding>(FragmentResultsBindi
             binding.select.setOnClickListener { go(R.id.fare, bundleOf("leg" to index, "flight" to repo.gson.toJson(row.flight))) }
         }
         ui.list.use(rows)
+        ui.flightSearch.setText(model.filters.value.query)
+        ui.flightSearch.setSelection(ui.flightSearch.text?.length ?: 0)
+        ui.flightSearch.doAfterTextChanged {
+            val query = it?.toString().orEmpty()
+            if (query != model.filters.value.query) model.setFilters(model.filters.value.copy(query = query))
+        }
         ui.filter.setOnClickListener { go(R.id.filters, bundleOf("leg" to index)) }
         ui.sort.setOnClickListener {
             pick("Sắp xếp chuyến bay", Sort.entries.map { it.label }) { picked ->
@@ -221,7 +228,10 @@ class ResultsFragment : SkyFragment<FragmentResultsBinding>(FragmentResultsBindi
         }
         ui.direct.setOnClickListener { model.setFilters(model.filters.value.let { it.copy(direct = !it.direct) }) }
         ui.compare.setOnClickListener { comparePrices() }
-        ui.clear.setOnClickListener { model.setFilters(FlightFilter()) }
+        ui.clear.setOnClickListener {
+            ui.flightSearch.setText("")
+            model.setFilters(FlightFilter())
+        }
         ui.backToSearch.setOnClickListener { go(R.id.home, remove = R.id.home) }
         watch(combine(model.draft, model.filters) { d, filter -> d to filter }.flatMapLatest { (draft, filter) ->
             val leg = draft?.search?.legs?.getOrNull(index)
@@ -247,7 +257,7 @@ class ResultsFragment : SkyFragment<FragmentResultsBinding>(FragmentResultsBindi
             val result = filter.apply(flights, fare)
             rows.submitList(result.map { ResultRow(it, fare) })
             ui.count.text = "${result.size} chuyến bay"
-            error(ui.empty, if (result.isEmpty()) "Không tìm thấy chuyến bay phù hợp. Hãy thử đổi ngày hoặc đặt lại bộ lọc." else null)
+            error(ui.empty, if (result.isEmpty()) "Không tìm thấy chuyến bay phù hợp. Hãy sửa từ khóa, đổi ngày hoặc đặt lại bộ lọc." else null)
             ui.emptyActions.isVisible = result.isEmpty()
             ui.list.isVisible = result.isNotEmpty()
             dateStrip(draft, leg)
@@ -304,7 +314,8 @@ class FiltersFragment : SkyFragment<FragmentFiltersBinding>(FragmentFiltersBindi
             model.setFilters(FlightFilter(
                 airlines = listOf("VN" to ui.vn, "VJ" to ui.vj, "QH" to ui.qh).filter { it.second.isChecked }.map { it.first }.toSet(),
                 periods = listOf(1 to ui.morning, 2 to ui.afternoon, 3 to ui.evening).filter { it.second.isChecked }.map { it.first }.toSet(),
-                direct = ui.direct.isChecked, maxPrice = max, sort = selectedSort
+                direct = ui.direct.isChecked, maxPrice = max, sort = selectedSort,
+                query = model.filters.value.query
             ))
             back()
         }

@@ -5,6 +5,29 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class TravelTest {
+    @Test fun flightSearchMatchesDestinationAndNumberWithoutVietnameseAccents() {
+        val flight = Catalog.flights(Leg("DAD", "HAN", today().plusDays(5).toString())).first()
+        assertTrue(flight.matchesSearch("Hà Nội"))
+        assertTrue(flight.matchesSearch("  ha noi  "))
+        assertTrue(flight.matchesSearch("HAN"))
+        assertTrue(flight.matchesSearch(flight.number.lowercase().replace(" ", "")))
+        assertTrue(flight.matchesSearch(""))
+        assertFalse(flight.matchesSearch("Phú Quốc"))
+
+        val danang = flight.copy(leg = flight.leg.copy(to = "DAD"))
+        assertTrue(danang.matchesSearch("da nang"))
+    }
+
+    @Test fun keywordCombinesWithOtherFilters() {
+        val flights = Catalog.flights(Leg("DAD", "HAN", today().plusDays(5).toString()))
+        val target = flights.first { it.airlineCode == "VJ" }
+        val result = FlightFilter(query = target.number.replace(" ", ""), airlines = setOf("VJ"))
+            .apply(flights, Fare.SAVER)
+        assertEquals(listOf(target), result)
+        assertTrue(FlightFilter(query = target.number, airlines = setOf("VN")).apply(flights, Fare.SAVER).isEmpty())
+        assertTrue(FlightFilter(query = "khong co").apply(flights, Fare.SAVER).isEmpty())
+    }
+
     @Test fun roundTripUsesReversedAirportsAndRejectsEarlierReturn() {
         val day = today().plusDays(4)
         val search = Search(kind = TripKind.RETURN, outbound = Leg("DAD", "HAN", day.toString()),

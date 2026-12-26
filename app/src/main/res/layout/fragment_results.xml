@@ -11,6 +11,19 @@
             </LinearLayout>
         </HorizontalScrollView>
         <Space android:layout_width="match_parent" android:layout_height="7dp" />
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Sky.Field"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Tìm điểm đến hoặc mã chuyến"
+            app:endIconMode="clear_text">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/flightSearch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:imeOptions="actionSearch" />
+        </com.google.android.material.textfield.TextInputLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" >
             <com.google.android.material.button.MaterialButton android:id="@+id/filter" style="@style/Sky.Button.Pill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Bộ lọc" android:layout_marginEnd="8dp" />
             <com.google.android.material.button.MaterialButton android:id="@+id/sort" style="@style/Sky.Button.Pill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sắp xếp" android:layout_marginEnd="8dp" />

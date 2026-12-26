@@ -21,14 +21,16 @@ data class FlightFilter(
     val periods: Set<Int> = emptySet(),
     val direct: Boolean = false,
     val maxPrice: Long? = null,
-    val sort: Sort = Sort.RECOMMENDED
+    val sort: Sort = Sort.RECOMMENDED,
+    val query: String = ""
 ) {
     val active get() = listOf(airlines.isNotEmpty(), periods.isNotEmpty(), direct, maxPrice != null).count { it }
 
     fun apply(flights: List<Flight>, fare: Fare): List<Flight> {
         val filtered = flights.filter { flight ->
             val period = flight.takeoff.hour / 6
-            (airlines.isEmpty() || flight.airlineCode in airlines) &&
+            flight.matchesSearch(query) &&
+                (airlines.isEmpty() || flight.airlineCode in airlines) &&
                 (periods.isEmpty() || period in periods) &&
                 (!direct || flight.stops == 0) &&
                 (maxPrice == null || flight.nominalPrice + fare.extra <= maxPrice)

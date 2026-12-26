@@ -4,6 +4,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.text.Normalizer
 import java.util.Locale
 import kotlin.math.absoluteValue
 
@@ -146,6 +147,22 @@ data class Flight(
     private companion object {
         val clock: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
     }
+}
+
+private fun String.searchText(): String = Normalizer.normalize(lowercase(Locale.ROOT), Normalizer.Form.NFD)
+    .replace(Regex("\\p{M}+"), "")
+    .replace('đ', 'd')
+    .trim()
+    .replace(Regex("\\s+"), " ")
+
+fun Flight.matchesSearch(query: String): Boolean {
+    val term = query.searchText()
+    if (term.isEmpty()) return true
+    val destination = Catalog.airport(leg.to)
+    val destinationText = "${destination.city} ${destination.code} ${destination.name}".searchText()
+    val compactTerm = term.filter { it.isLetterOrDigit() }
+    val compactNumber = number.searchText().filter { it.isLetterOrDigit() }
+    return destinationText.contains(term) || (compactTerm.isNotEmpty() && compactNumber.contains(compactTerm))
 }
 
 enum class Fare(
