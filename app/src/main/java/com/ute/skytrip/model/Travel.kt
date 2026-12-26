@@ -4,16 +4,20 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.format.ResolverStyle
 import java.util.Locale
 import kotlin.math.absoluteValue
+
+private val isoDateFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT)
 
 val vietnamZone: ZoneId = ZoneId.of("Asia/Ho_Chi_Minh")
 fun today(): LocalDate = LocalDate.now(vietnamZone)
 fun now(): LocalDateTime = LocalDateTime.now(vietnamZone)
 fun Long.vnd(): String = "%,d ₫".format(Locale.GERMANY, this)
 fun LocalDate.shortDate(): String = format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-fun String.date(): LocalDate = LocalDate.parse(this)
-fun String.dateLabel(): String = date().shortDate()
+fun String.parseIsoDateOrNull(): LocalDate? = runCatching { LocalDate.parse(trim(), isoDateFormatter) }.getOrNull()
+fun String.date(): LocalDate = LocalDate.parse(trim(), isoDateFormatter)
+fun String.dateLabel(): String = parseIsoDateOrNull()?.shortDate() ?: this
 
 data class Airport(val code: String, val city: String, val name: String, val country: String = "VN") {
     val label: String get() = "$city ($code)"
@@ -37,24 +41,16 @@ data class Search(
     val cabin: Cabin = Cabin.ECONOMY
 ) {
     val count get() = adults + children + infants
-    val people get() = List(adults) { "Người lớn" } + List(children) { "Trẻ em" } + List(infants) { "Em bé" }
+    val seatedCount get() = adults.coerceAtLeast(0) + children.coerceAtLeast(0)
+    val people get() = List(adults.coerceAtLeast(0)) { "Người lớn" } +
+        List(children.coerceAtLeast(0)) { "Trẻ em" } +
+        List(infants.coerceAtLeast(0)) { "Em bé" }
     val legs: List<Leg> get() = when (kind) {
         TripKind.ONE_WAY -> listOf(outbound)
         TripKind.RETURN -> listOf(outbound, Leg(outbound.to, outbound.from, returnDate))
         TripKind.MULTI -> listOf(outbound, second)
     }
-    fun errors(): Map<String, String> = buildMap {
-        legs.forEachIndexed { index, leg ->
-            if (leg.from == leg.to) put("route$index", "Điểm đến phải khác điểm đi.")
-            if (leg.date.date() < today()) put("date$index", "Chọn ngày từ hôm nay trở đi.")
-        }
-        if (legs.size > 1 && legs[1].date.date() < legs[0].date.date()) {
-            put("date1", "Ngày chặng sau phải từ ngày đi trở đi.")
-        }
-        if (adults !in 1..6 || children < 0 || infants !in 0..adults || count !in 1..6) {
-            put("people", "Chọn 1–6 khách, ít nhất 1 người lớn và tối đa 1 em bé mỗi người lớn.")
-        }
-    }
+    fun errors(referenceDate: LocalDate = today()): Map<String, String> = searchErrors(this, referenceDate)
 }
 
 data class Airline(val code: String, val name: String, val aircraft: String, val carryOnKg: Int)
@@ -84,19 +80,26 @@ object Catalog {
         managedAirlines = airlines.filter { row -> baseAirlines.none { it.code == row.code } }
     }
 
-    fun airport(code: String) = airports.firstOrNull { it.code == code } ?: Airport(code, code, code)
+    fun hasAirport(code: String): Boolean {
+        val normalized = code.trim().uppercase(Locale.ROOT)
+        return normalized.isNotEmpty() && airports.any { it.code.equals(normalized, ignoreCase = true) }
+    }
+
+    fun airport(code: String) = airports.firstOrNull { it.code.equals(code.trim(), ignoreCase = true) } ?: Airport(code, code, code)
     fun airline(code: String) = airlines.firstOrNull { it.code == code } ?: Airline(code, code, "Aircraft", 7)
     fun domestic(leg: Leg) = airport(leg.from).country == "VN" && airport(leg.to).country == "VN"
 
     fun flights(leg: Leg, after: LocalDateTime? = now()): List<Flight> {
+        val day = leg.date.parseIsoDateOrNull() ?: return emptyList()
+        if (routeError(leg.from, leg.to) != null) return emptyList()
         if (!domestic(leg) && listOf(leg.from, leg.to).none { it in listOf("HAN", "SGN", "DAD") }) return emptyList()
         val routeOffset = if (leg.from == "DAD" && leg.to == "HAN") 0 else
             (leg.from + leg.to).hashCode().absoluteValue % 60 + 1
         val intl = !domestic(leg)
-        val weekdayCharge = when (leg.date.date().dayOfWeek.value) {
+        val weekdayCharge = when (day.dayOfWeek.value) {
             5, 7 -> 170_000L
             6 -> 90_000L
-            else -> (leg.date.date().dayOfMonth % 4) * 25_000L
+            else -> (day.dayOfMonth % 4) * 25_000L
         }
         val schedules = listOf(
             Schedule("VN", 168, 375, 80, 1_250_000, 0),
@@ -106,7 +109,6 @@ object Catalog {
             Schedule("VJ", 558, 590, 175, 920_000, 1)
         )
         return schedules.filter { !intl || it.airline != "QH" }.map { slot ->
-            val day = leg.date.date()
             val departure = day.atStartOfDay().plusMinutes((slot.minute + routeOffset % 28).toLong())
             val duration = slot.duration + routeOffset % 20 + if (intl) 75 else 0
             Flight(
@@ -187,7 +189,7 @@ data class Draft(
     val key: String,
     val search: Search,
     val selected: List<Selection> = emptyList(),
-    val people: List<Person> = List(search.count) { Person() },
+    val people: List<Person> = List(search.count.coerceAtLeast(0)) { Person() },
     val contact: Contact = Contact(),
     val coupon: String = "",
     val payment: String = "Ví điện tử",

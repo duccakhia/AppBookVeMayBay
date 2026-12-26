@@ -33,11 +33,19 @@ class TravelersFragment : SkyFragment<FragmentTravelersBinding>(FragmentTraveler
         ui.seats.setOnClickListener { go(R.id.seat) }
         ui.next.setOnClickListener {
             val current = model.draft.value ?: return@setOnClickListener
+            val itineraryErrors = bookingItineraryErrors(current)
+            if (itineraryErrors.isNotEmpty()) {
+                val firstError = itineraryErrors.values.first()
+                error(ui.passengerError, firstError)
+                message(firstError)
+                return@setOnClickListener
+            }
             val contactErrors = contactErrors(readContact())
             fields.forEach { (key, box) -> box.error = contactErrors[key] }
+            val firstDate = current.search.legs.first().date.parseIsoDateOrNull() ?: today()
+            val lastDate = current.search.legs.last().date.parseIsoDateOrNull() ?: firstDate
             val invalid = current.people.indices.firstOrNull { personErrors(
-                current.people[it], current.search.people[it], current.search.legs.first().date.date(),
-                current.search.legs.last().date.date()
+                current.people[it], current.search.people[it], firstDate, lastDate
             ).isNotEmpty() }
             error(ui.passengerError, invalid?.let { "Kiểm tra thông tin hành khách ${it + 1}." })
             if (contactErrors.isNotEmpty()) {
@@ -76,8 +84,10 @@ class TravelersFragment : SkyFragment<FragmentTravelersBinding>(FragmentTraveler
                 "Chặng ${index + 1} · " + s.seats.filter { it.isNotBlank() }.joinToString(", ").ifBlank { "Tự xếp ghế khi xuất vé" }
             }.joinToString("\n")
             ui.total.text = Pricing.quote(current.selected, current.search.people, current.coupon).total.vnd()
-            if (current.people.zip(current.search.people).none { (p, type) ->
-                personErrors(p, type, current.search.legs.first().date.date(), current.search.legs.last().date.date()).isNotEmpty()
+            val firstDate = current.search.legs.first().date.parseIsoDateOrNull() ?: today()
+            val lastDate = current.search.legs.last().date.parseIsoDateOrNull() ?: firstDate
+            if (bookingItineraryErrors(current).isEmpty() && current.people.zip(current.search.people).none { (p, type) ->
+                personErrors(p, type, firstDate, lastDate).isNotEmpty()
             }) error(ui.passengerError, null)
         }
     }
@@ -87,9 +97,10 @@ class TravelersFragment : SkyFragment<FragmentTravelersBinding>(FragmentTraveler
     private fun pickSaved(index: Int) {
         if (!signedIn()) return
         val current = model.draft.value ?: return
+        val firstDate = current.search.legs.first().date.parseIsoDateOrNull() ?: today()
+        val lastDate = current.search.legs.last().date.parseIsoDateOrNull() ?: firstDate
         val available = model.user.value.passengers.filter { personErrors(
-            it.person, current.search.people[index], current.search.legs.first().date.date(),
-            current.search.legs.last().date.date()
+            it.person, current.search.people[index], firstDate, lastDate
         ).isEmpty() && current.people.withIndex().none { p -> p.index != index && p.value.name.equals(it.name, true) && p.value.birth == it.birth } }
         if (available.isEmpty()) {
             alert("Danh bạ hành khách", "Chưa có hồ sơ phù hợp. Bạn có thể nhập thông tin cho hành khách này.", "Nhập thông tin") {
@@ -286,11 +297,14 @@ class PaymentFragment : SkyFragment<FragmentPaymentBinding>(FragmentPaymentBindi
         ui.pay.setOnClickListener {
             val current = model.draft.value ?: return@setOnClickListener
             if (model.purchase.value.busy || !signedIn()) return@setOnClickListener
-            if (!ui.terms.isChecked) {
-                error(ui.error, "Bạn cần đồng ý với điều kiện đặt vé.")
-                ui.scroll.smoothScrollTo(0, ui.terms.bottom)
+            val validation = bookingErrors(current.copy(accepted = ui.terms.isChecked), requireAccepted = true)
+            if (validation.isNotEmpty()) {
+                val first = validation.entries.first()
+                error(ui.error, first.value)
+                if (first.key == "terms") ui.scroll.smoothScrollTo(0, ui.terms.bottom)
                 return@setOnClickListener
             }
+            error(ui.error, null)
             val price = Pricing.quote(current.selected, current.search.people, current.coupon)
             confirm("Xác nhận thanh toán mô phỏng", "Tổng thanh toán ${price.total.vnd()} · ${current.payment}.",
                 "Xác nhận thanh toán") { model.pay(successful) }

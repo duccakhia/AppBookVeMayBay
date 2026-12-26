@@ -3,6 +3,7 @@ package com.ute.skytrip.ui
 import android.os.Bundle
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import com.ute.skytrip.FlightFilter
 import com.ute.skytrip.R
 import com.ute.skytrip.Sort
@@ -23,10 +24,7 @@ private fun Search.describePeople() = listOfNotNull(
 ).joinToString(", ")
 
 class HomeFragment : SkyFragment<FragmentHomeBinding>(FragmentHomeBinding::inflate) {
-    private var submitted = false
-
     override fun bind(state: Bundle?) {
-        submitted = state?.getBoolean("submitted") ?: false
         ui.oneWay.setOnClickListener { kind(TripKind.ONE_WAY) }
         ui.roundTrip.setOnClickListener { kind(TripKind.RETURN) }
         ui.multiTrip.setOnClickListener { kind(TripKind.MULTI) }
@@ -37,24 +35,39 @@ class HomeFragment : SkyFragment<FragmentHomeBinding>(FragmentHomeBinding::infla
         ui.swap.setOnClickListener { model.editSearch { s -> s.copy(outbound = s.outbound.copy(from = s.outbound.to, to = s.outbound.from)) } }
         ui.depart.setOnClickListener {
             val value = model.search.value
-            chooseDate("Ngày đi", value.outbound.date.date(), today()) { day ->
-                model.editSearch { s -> s.copy(
-                    outbound = s.outbound.copy(date = day.toString()),
-                    returnDate = maxOf(day, s.returnDate.date()).toString(),
-                    second = s.second.copy(date = maxOf(day, s.second.date.date()).toString())
-                ) }
+            val minDate = today()
+            val maxDate = minDate.plusDays(MAX_BOOKING_ADVANCE_DAYS)
+            val initial = value.outbound.date.parseIsoDateOrNull() ?: minDate
+            chooseDate("Ngày đi", initial, minDate, maxDate) { day ->
+                model.editSearch { s ->
+                    val currentReturn = s.returnDate.parseIsoDateOrNull() ?: day
+                    val currentSecond = s.second.date.parseIsoDateOrNull() ?: day
+                    s.copy(
+                        outbound = s.outbound.copy(date = day.toString()),
+                        returnDate = if (s.kind == TripKind.ONE_WAY) maxOf(day, currentReturn).toString() else s.returnDate,
+                        second = if (s.kind == TripKind.ONE_WAY) s.second.copy(date = maxOf(day, currentSecond).toString()) else s.second
+                    )
+                }
             }
         }
         ui.returnDate.setOnClickListener {
             val current = model.search.value
             if (current.kind != TripKind.RETURN) kind(TripKind.RETURN)
-            chooseDate("Ngày về", current.returnDate.date(), maxOf(today(), current.outbound.date.date())) { value ->
+            val minDate = today()
+            val maxDate = minDate.plusDays(MAX_BOOKING_ADVANCE_DAYS)
+            val outboundDate = current.outbound.date.parseIsoDateOrNull() ?: minDate
+            val initial = current.returnDate.parseIsoDateOrNull() ?: maxOf(minDate, outboundDate)
+            chooseDate("Ngày về", initial, minDate, maxDate) { value ->
                 model.editSearch { it.copy(returnDate = value.toString()) }
             }
         }
         ui.secondDate.setOnClickListener {
             val value = model.search.value
-            chooseDate("Ngày chặng 2", value.second.date.date(), maxOf(today(), value.outbound.date.date())) { day ->
+            val minDate = today()
+            val maxDate = minDate.plusDays(MAX_BOOKING_ADVANCE_DAYS)
+            val outboundDate = value.outbound.date.parseIsoDateOrNull() ?: minDate
+            val initial = value.second.date.parseIsoDateOrNull() ?: maxOf(minDate, outboundDate)
+            chooseDate("Ngày chặng 2", initial, minDate, maxDate) { day ->
                 model.editSearch { it.copy(second = it.second.copy(date = day.toString())) }
             }
         }
@@ -63,12 +76,14 @@ class HomeFragment : SkyFragment<FragmentHomeBinding>(FragmentHomeBinding::infla
         }
         ui.people.setOnClickListener { choosePeople() }
         ui.search.setOnClickListener {
-            submitted = true
             val value = model.search.value
+            val errors = value.errors()
             show(value)
-            if (value.errors().isEmpty()) {
-                model.startSearch()
+            if (errors.isEmpty() && model.startSearch()) {
                 go(R.id.results, bundleOf("leg" to 0))
+            } else {
+                errors.values.firstOrNull()?.let(::message)
+                ui.scroll.smoothScrollTo(0, 0)
             }
         }
         ui.bannerAction.setOnClickListener { copy("mã ưu đãi", "SKYWELCOME") }
@@ -107,20 +122,55 @@ class HomeFragment : SkyFragment<FragmentHomeBinding>(FragmentHomeBinding::infla
 
     private fun choosePeople() {
         val current = model.search.value
-        val edit = FragmentFiltersBinding.inflate(layoutInflater)
         val view = DialogPeopleBinding.inflate(layoutInflater)
         view.adults.setText(current.adults.toString())
         view.children.setText(current.children.toString())
         view.infants.setText(current.infants.toString())
+        val clearErrors = {
+            view.adultsBox.error = null
+            view.childrenBox.error = null
+            view.infantsBox.error = null
+            error(view.peopleDialogError, null)
+        }
+        view.adults.doAfterTextChanged { clearErrors() }
+        view.children.doAfterTextChanged { clearErrors() }
+        view.infants.doAfterTextChanged { clearErrors() }
         val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
             .setTitle("Hành khách").setView(view.root).setNegativeButton("Hủy", null).setPositiveButton("Xác nhận", null).show()
         dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-            val counts = listOf(view.adults, view.children, view.infants).map { it.value().toIntOrNull() ?: -1 }
-            val expected = current.copy(adults = counts[0], children = counts[1], infants = counts[2])
-            val invalid = expected.errors()["people"]
-            view.adultsBox.error = invalid
-            if (invalid == null) {
-                model.editSearch { it.copy(adults = counts[0], children = counts[1], infants = counts[2]) }
+            clearErrors()
+            val adultsText = view.adults.value()
+            val childrenText = view.children.value()
+            val infantsText = view.infants.value()
+            val adults = adultsText.toIntOrNull()
+            val children = if (childrenText.isEmpty()) 0 else childrenText.toIntOrNull()
+            val infants = if (infantsText.isEmpty()) 0 else infantsText.toIntOrNull()
+
+            var hasInputError = false
+            if (adultsText.isEmpty()) {
+                view.adultsBox.error = "Vui lòng nhập số người lớn."
+                hasInputError = true
+            } else if (adults == null) {
+                view.adultsBox.error = "Nhập số nguyên hợp lệ."
+                hasInputError = true
+            }
+            if (children == null) {
+                view.childrenBox.error = "Nhập số nguyên hợp lệ."
+                hasInputError = true
+            }
+            if (infants == null) {
+                view.infantsBox.error = "Nhập số nguyên hợp lệ."
+                hasInputError = true
+            }
+            if (hasInputError) return@setOnClickListener
+
+            val errors = passengerCountErrors(requireNotNull(adults), requireNotNull(children), requireNotNull(infants))
+            view.adultsBox.error = errors["adults"]
+            view.childrenBox.error = errors["children"]
+            view.infantsBox.error = errors["infants"]
+            error(view.peopleDialogError, errors["people"])
+            if (errors.isEmpty()) {
+                model.editSearch { it.copy(adults = adults, children = children, infants = infants) }
                 dialog.dismiss()
             }
         }
@@ -139,9 +189,9 @@ class HomeFragment : SkyFragment<FragmentHomeBinding>(FragmentHomeBinding::infla
         ui.toValue.text = to.label
         ui.toMeta.text = to.name
         ui.departValue.text = s.outbound.date.dateLabel()
-        ui.departMeta.text = weekday(s.outbound.date.date())
+        ui.departMeta.text = s.outbound.date.parseIsoDateOrNull()?.let(::weekday) ?: "Ngày không hợp lệ"
         ui.returnDateValue.text = if (s.kind == TripKind.RETURN) s.returnDate.dateLabel() else "+ Thêm ngày về"
-        ui.returnDateMeta.text = if (s.kind == TripKind.RETURN) weekday(s.returnDate.date()) else "Khứ hồi"
+        ui.returnDateMeta.text = if (s.kind == TripKind.RETURN) s.returnDate.parseIsoDateOrNull()?.let(::weekday) ?: "Ngày không hợp lệ" else "Khứ hồi"
         val secondFrom = Catalog.airport(s.second.from)
         val secondTo = Catalog.airport(s.second.to)
         ui.secondFromValue.text = secondFrom.label
@@ -149,15 +199,20 @@ class HomeFragment : SkyFragment<FragmentHomeBinding>(FragmentHomeBinding::infla
         ui.secondToValue.text = secondTo.label
         ui.secondToMeta.text = secondTo.name
         ui.secondDateValue.text = s.second.date.dateLabel()
-        ui.secondDateMeta.text = weekday(s.second.date.date())
+        ui.secondDateMeta.text = s.second.date.parseIsoDateOrNull()?.let(::weekday) ?: "Ngày không hợp lệ"
         ui.peopleValue.text = "${s.count} hành khách"
         ui.peopleMeta.text = s.describePeople()
         ui.cabinValue.text = s.cabin.label
         ui.cabinMeta.text = if (s.cabin == Cabin.ECONOMY) "Economy Class" else "Business Class"
-        val errors = if (submitted) s.errors() else emptyMap()
+        val errors = s.errors()
         error(ui.routeError, errors["route0"])
-        error(ui.dateError, errors["date0"] ?: errors["date1"].takeIf { s.kind == TripKind.RETURN })
-        error(ui.secondError, errors["route1"] ?: errors["date1"])
+        val primaryDateError = listOfNotNull(
+            errors["date0"],
+            errors["date1"].takeIf { s.kind == TripKind.RETURN }
+        ).joinToString("\n").ifBlank { null }
+        error(ui.dateError, primaryDateError)
+        val secondLegError = listOfNotNull(errors["route1"], errors["date1"]).joinToString("\n").ifBlank { null }
+        error(ui.secondError, secondLegError)
         error(ui.peopleError, errors["people"])
     }
 
@@ -191,11 +246,6 @@ class HomeFragment : SkyFragment<FragmentHomeBinding>(FragmentHomeBinding::infla
             }
         }
     }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        outState.putBoolean("submitted", submitted)
-        super.onSaveInstanceState(outState)
-    }
 }
 
 private fun weekday(value: LocalDate): String = value.format(DateTimeFormatter.ofPattern("EEEE", Locale.forLanguageTag("vi-VN")))
@@ -228,9 +278,10 @@ class ResultsFragment : SkyFragment<FragmentResultsBinding>(FragmentResultsBindi
             if (leg == null) flowOf(Triple(draft, filter, emptyList<Flight>()))
             else model.availableFlights(leg).combine(flowOf(filter)) { flights, active -> Triple(draft, active, flights) }
         }) { (draft, filter, flights) ->
-            if (draft == null || index !in draft.search.legs.indices) {
-                error(ui.empty, "Phiên tìm kiếm đã hết. Hãy tìm lại chuyến bay.")
+            if (draft == null || index !in draft.search.legs.indices || draft.search.errors().isNotEmpty()) {
+                error(ui.empty, draft?.search?.errors()?.values?.firstOrNull() ?: "Phiên tìm kiếm đã hết. Hãy tìm lại chuyến bay.")
                 ui.emptyActions.isVisible = true
+                ui.list.isVisible = false
                 return@watch
             }
             val leg = draft.search.legs[index]
@@ -244,7 +295,7 @@ class ResultsFragment : SkyFragment<FragmentResultsBinding>(FragmentResultsBindi
             ui.filter.selected(filter.active > 0)
             ui.direct.selected(filter.direct)
             ui.sort.text = filter.sort.label
-            val result = filter.apply(flights, fare)
+            val result = filter.apply(model.eligibleFlights(index, flights), fare)
             rows.submitList(result.map { ResultRow(it, fare) })
             ui.count.text = "${result.size} chuyến bay"
             error(ui.empty, if (result.isEmpty()) "Không tìm thấy chuyến bay phù hợp. Hãy thử đổi ngày hoặc đặt lại bộ lọc." else null)
@@ -255,10 +306,12 @@ class ResultsFragment : SkyFragment<FragmentResultsBinding>(FragmentResultsBindi
     }
 
     private fun validDates(draft: Draft, leg: Leg): List<LocalDate> {
-        val current = leg.date.date()
-        val earliest = if (index == 0) today() else maxOf(today(), draft.search.legs[0].date.date())
-        val latest = if (index == 0) draft.search.legs.getOrNull(1)?.date?.date() else null
-        return (-1L..4L).map { current.plusDays(it) }.filter { it >= earliest && (latest == null || it <= latest) }
+        val current = leg.date.parseIsoDateOrNull() ?: return emptyList()
+        val minDate = today()
+        val maxAllowed = minDate.plusDays(MAX_BOOKING_ADVANCE_DAYS)
+        val earliest = if (index == 0) minDate else maxOf(minDate, draft.search.legs[0].date.parseIsoDateOrNull() ?: minDate)
+        val latest = if (index == 0) draft.search.legs.getOrNull(1)?.date?.parseIsoDateOrNull()?.let { minOf(it, maxAllowed) } ?: maxAllowed else maxAllowed
+        return (-1L..4L).map { current.plusDays(it) }.filter { it >= earliest && it <= latest }
     }
 
     private fun dateStrip(draft: Draft, leg: Leg) {
@@ -269,7 +322,7 @@ class ResultsFragment : SkyFragment<FragmentResultsBinding>(FragmentResultsBindi
             val cost = Catalog.flights(leg.copy(date = day.toString())).minOfOrNull { it.nominalPrice + fare.extra }
             tile.root.text = "${dayAndMonth(day)}\n${cost?.vnd() ?: "Hết chuyến"}"
             tile.root.selected(day.toString() == leg.date)
-            tile.root.setOnClickListener { model.changeDate(index, day.toString()) }
+            tile.root.setOnClickListener { model.changeDate(index, day.toString())?.let(::message) }
         }
     }
 
@@ -281,7 +334,7 @@ class ResultsFragment : SkyFragment<FragmentResultsBinding>(FragmentResultsBindi
         pick("So sánh giá theo ngày · mỗi khách", dates.map { d ->
             val price = Catalog.flights(leg.copy(date = d.toString())).minOfOrNull { it.nominalPrice + fare.extra }
             "${d.shortDate()} · ${price?.vnd() ?: "Không có chuyến"}"
-        }) { model.changeDate(index, dates[it].toString()) }
+        }) { model.changeDate(index, dates[it].toString())?.let(::message) }
     }
 }
 
@@ -385,6 +438,11 @@ class FareFragment : SkyFragment<FragmentFareBinding>(FragmentFareBinding::infla
             })
         }
         ui.next.setOnClickListener {
+            val invalid = model.validateFlightChoice(index, flight, fares[picked])
+            if (invalid != null) {
+                message(invalid)
+                return@setOnClickListener
+            }
             model.pickFlight(index, flight, fares[picked])
             val steps = model.draft.value?.selected?.size ?: return@setOnClickListener
             if (steps < draft.search.legs.size) {

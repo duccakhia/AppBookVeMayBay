@@ -368,15 +368,15 @@ class SkyRepository(context: Context) {
         if (owner <= 0 || dao.account(owner) == null) throw SkyException(null, "Hãy đăng nhập để lưu đơn đặt chỗ.")
         val categories = draft.search.people
         val selections = draft.selected
-        if (!draft.accepted || draft.search.errors().isNotEmpty() || selections.map { it.flight.leg } != draft.search.legs ||
-            selections.any { it.flight.takeoff <= now() } ||
-            selections.zipWithNext().any { (first, second) -> second.flight.takeoff < first.flight.landing.plusMinutes(60) }) {
-            throw SkyException(null, "Hành trình đã thay đổi hoặc hết giờ đặt. Kiểm tra lại trước khi thanh toán.")
+        val occupiedByFlight = selections.associate { it.flight.key to occupied(it.flight) }
+        val validation = bookingErrors(
+            draft = draft,
+            requireAccepted = true,
+            occupiedSeatsByFlightKey = occupiedByFlight
+        )
+        validation.entries.firstOrNull()?.let { (field, message) ->
+            throw SkyException(field.takeIf { it == "seat" }, message)
         }
-        if (contactErrors(draft.contact).isNotEmpty() || draft.people.size != categories.size ||
-            draft.people.zip(categories).any { (person, category) ->
-                personErrors(person, category, selections.first().flight.leg.date.date(), selections.last().flight.leg.date.date()).isNotEmpty()
-            }) throw SkyException(null, "Kiểm tra thông tin người liên hệ và hành khách.")
         val assigned = selections.map { assignSeats(it, categories) }
         val price = Pricing.quote(assigned, categories, draft.coupon)
         if (draft.coupon.isNotEmpty() && price.discount == 0L) throw SkyException("coupon", "Mã ưu đãi chưa đủ điều kiện.")

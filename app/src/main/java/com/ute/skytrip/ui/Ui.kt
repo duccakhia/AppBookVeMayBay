@@ -168,13 +168,23 @@ abstract class SkyFragment<B : ViewBinding>(
 
     protected fun options(mode: String, title: String) = go(R.id.options, bundleOf("mode" to mode, "title" to title))
 
-    protected fun chooseDate(title: String, value: LocalDate, min: LocalDate, action: (LocalDate) -> Unit) {
-        val date = maxOf(value, min)
+    protected fun chooseDate(
+        title: String,
+        value: LocalDate,
+        min: LocalDate,
+        max: LocalDate? = null,
+        action: (LocalDate) -> Unit
+    ) {
+        val boundedMin = maxOf(value, min)
+        val date = if (max != null) minOf(boundedMin, max) else boundedMin
         val dialog = android.app.DatePickerDialog(requireContext(), { _, year, month, day ->
             action(LocalDate.of(year, month + 1, day))
         }, date.year, date.monthValue - 1, date.dayOfMonth)
         dialog.setTitle(title)
         dialog.datePicker.minDate = min.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        if (max != null) {
+            dialog.datePicker.maxDate = max.atTime(23, 59, 59).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        }
         dialog.show()
     }
 }

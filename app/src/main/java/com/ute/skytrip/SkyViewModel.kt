@@ -130,29 +130,59 @@ class SkyViewModel(application: Application, private val handle: SavedStateHandl
         handle["filters"] = gson.toJson(value)
     }
 
-    fun startSearch() {
+    fun startSearch(): Boolean {
+        val currentSearch = search.value
+        if (currentSearch.errors().isNotEmpty()) return false
         setFilters(FlightFilter())
         _purchase.value = PurchaseState()
-        setDraft(Draft(UUID.randomUUID().toString(), search.value, contact = user.value.account?.contact ?: Contact()))
+        setDraft(Draft(UUID.randomUUID().toString(), currentSearch, contact = user.value.account?.contact ?: Contact()))
+        return true
+    }
+
+    fun eligibleFlights(index: Int, flights: List<Flight>): List<Flight> {
+        val current = draft.value ?: return emptyList()
+        if (current.search.errors().isNotEmpty()) return emptyList()
+        val minDeparture = current.selected.getOrNull(index - 1)?.flight?.landing?.plusMinutes(MIN_CONNECTION_MINUTES)
+        val currentTime = now()
+        return flights.filter { flight ->
+            flight.takeoff.isAfter(currentTime) && (minDeparture == null || !flight.takeoff.isBefore(minDeparture))
+        }
+    }
+
+    fun validateFlightChoice(index: Int, flight: Flight, fare: Fare): String? {
+        val current = draft.value ?: return "Phiên tìm kiếm đã hết. Hãy tìm lại chuyến bay."
+        return flightSelectionError(
+            search = current.search,
+            legIndex = index,
+            flight = flight,
+            fare = fare,
+            previousSelection = current.selected.getOrNull(index - 1)
+        )
+    }
+
+    fun validateDraft(requireAccepted: Boolean = false): Map<String, String> {
+        val current = draft.value ?: return mapOf("flights" to "Phiên đặt vé đã hết. Hãy tìm lại chuyến bay.")
+        return bookingErrors(current, requireAccepted = requireAccepted)
     }
 
     fun alternatives(index: Int): List<Flight> {
         val current = draft.value ?: return emptyList()
-        val min = current.selected.getOrNull(index - 1)?.flight?.landing?.plusMinutes(60)
-        return Catalog.flights(current.search.legs[index]).filter { min == null || !it.takeoff.isBefore(min) }
+        val leg = current.search.legs.getOrNull(index) ?: return emptyList()
+        return eligibleFlights(index, Catalog.flights(leg))
     }
 
-    fun changeDate(index: Int, date: String) {
-        val current = draft.value ?: return
+    fun changeDate(index: Int, date: String): String? {
+        val current = draft.value ?: return "Phiên tìm kiếm đã hết. Hãy tìm lại chuyến bay."
         val query = when {
             index == 0 -> current.search.copy(outbound = current.search.outbound.copy(date = date))
             current.search.kind == TripKind.RETURN -> current.search.copy(returnDate = date)
             else -> current.search.copy(second = current.search.second.copy(date = date))
         }
-        if (query.errors().isEmpty()) {
-            editSearch { query }
-            setDraft(current.copy(search = query, selected = current.selected.take(index), accepted = false))
-        }
+        val errors = query.errors()
+        if (errors.isNotEmpty()) return errors.values.first()
+        editSearch { query }
+        setDraft(current.copy(search = query, selected = current.selected.take(index), accepted = false))
+        return null
     }
 
     fun pickFlight(index: Int, flight: Flight, fare: Fare) {
@@ -182,6 +212,12 @@ class SkyViewModel(application: Application, private val handle: SavedStateHandl
     fun pay(simulateSuccess: Boolean) {
         val current = draft.value ?: return
         if (_purchase.value.busy || current.orderCode != null) return
+        val validation = bookingErrors(current, requireAccepted = true)
+        if (validation.isNotEmpty()) {
+            val first = validation.entries.first()
+            _purchase.value = PurchaseState(error = first.value, field = first.key)
+            return
+        }
         if (!simulateSuccess) {
             _purchase.value = PurchaseState(error = "Thanh toán mô phỏng bị từ chối. Bạn có thể chọn thành công rồi thử lại.")
             return
