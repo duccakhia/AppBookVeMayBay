@@ -14,6 +14,7 @@ import com.ute.skytrip.databinding.*
 import com.ute.skytrip.model.*
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import java.util.Locale
+import com.ute.skytrip.data.Booking
 
 class TravelersFragment : SkyFragment<FragmentTravelersBinding>(FragmentTravelersBinding::inflate) {
     override fun bind(state: Bundle?) {
@@ -296,12 +297,35 @@ class PaymentFragment : SkyFragment<FragmentPaymentBinding>(FragmentPaymentBindi
                 "Xác nhận thanh toán") { model.pay(successful) }
         }
         watch(model.user) { updateWallet(model.draft.value?.payment.orEmpty()) }
+        ui.payLater.setOnClickListener {
+            if (model.purchase.value.busy || !signedIn()) {
+                return@setOnClickListener
+            }
+
+            if (!ui.terms.isChecked) {
+                error(ui.error, "Bạn cần đồng ý với điều kiện đặt vé.")
+                ui.scroll.smoothScrollTo(0, ui.terms.bottom)
+                return@setOnClickListener
+            }
+
+            confirm(
+                "Lưu đơn chờ thanh toán",
+                "Đơn sẽ được lưu ở trạng thái chờ thanh toán. Vé điện tử chỉ có hiệu lực sau khi xác nhận thanh toán.",
+                "Lưu đơn"
+            ) {
+                model.pay(simulateSuccess = true, payLater = true)
+            }
+        }
         watch(model.draft) { draft ->
             if (draft == null) return@watch
             if (draft.orderCode != null && !routed && findNavController().currentDestination?.id == R.id.payment) {
                 routed = true
                 val options = NavOptions.Builder().setPopUpTo(R.id.home, false).setLaunchSingleTop(true).build()
-                findNavController().navigate(R.id.ticket, bundleOf("code" to draft.orderCode, "fresh" to true), options)
+                findNavController().navigate(
+                    R.id.booking,
+                    bundleOf("code" to draft.orderCode),
+                    options
+                )
                 return@watch
             }
             val price = Pricing.quote(draft.selected, draft.search.people, draft.coupon)
@@ -316,6 +340,7 @@ class PaymentFragment : SkyFragment<FragmentPaymentBinding>(FragmentPaymentBindi
         }
         watch(model.purchase) { state ->
             ui.pay.isEnabled = !state.busy
+            ui.payLater.isEnabled = !state.busy
             ui.pay.text = if (state.busy) "Đang lưu đơn đặt chỗ…" else "Thanh toán ngay  →"
             error(ui.error, state.error)
             if (state.field == "coupon") ui.couponBox.error = state.error

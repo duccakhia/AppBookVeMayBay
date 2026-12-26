@@ -359,7 +359,10 @@ class SkyRepository(context: Context) {
         .asSequence().filter { it.code != except }.flatMap { decode(it).selections }
         .filter { it.flight.key == flight.key }.flatMap { it.seats }.filter { it.isNotBlank() }.toSet()
 
-    suspend fun confirm(owner: Long, draft: Draft): Booking = db.withTransaction {
+    suspend fun confirm(owner: Long, draft: Draft, initialStatus: String = Booking.CONFIRMED): Booking = db.withTransaction {
+        if (initialStatus !in setOf(Booking.PENDING, Booking.CONFIRMED)) {
+            throw SkyException(null, "Trạng thái tạo đơn không hợp lệ.")
+        }
         requireOwner(owner)
         dao.fromAttempt(draft.key)?.let {
             if (it.owner == owner) return@withTransaction it
@@ -383,21 +386,117 @@ class SkyRepository(context: Context) {
         val data = TicketData(assigned, draft.people, categories, draft.contact, draft.coupon, draft.payment, price)
         repeat(8) {
             val code = "SK" + (1..6).map { "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[random.nextInt(32)] }.joinToString("")
-            val booking = Booking(code, owner, draft.key, Booking.CONFIRMED, System.currentTimeMillis(), gson.toJson(data))
+            val booking = Booking(
+                code = code,
+                owner = owner,
+                attempt = draft.key,
+                status = initialStatus,
+                createdAt = System.currentTimeMillis(),
+                payload = gson.toJson(data)
+            )
+
             if (dao.addBooking(booking) != -1L) {
-                alert(owner, "Giao dịch", "Xuất vé điện tử thành công", "Đơn $code đã xác nhận với tổng ${price.total.vnd()}.", code)
+                if (initialStatus == Booking.PENDING) {
+                    alert(
+                        owner,
+                        "Giao dịch",
+                        "Đơn đang chờ thanh toán",
+                        "Đơn $code đã được lưu. Số tiền cần thanh toán: ${price.total.vnd()}.",
+                        code
+                    )
+                } else {
+                    alert(
+                        owner,
+                        "Giao dịch",
+                        "Xuất vé điện tử thành công",
+                        "Đơn $code đã xác nhận với tổng ${price.total.vnd()}.",
+                        code
+                    )
+                }
+
                 return@withTransaction booking
             }
         }
         throw SkyException(null, "Chưa cấp được mã đặt chỗ. Hãy thử lại.")
     }
 
-    suspend fun cancel(owner: Long, code: String, reason: String) = change(owner, code) { booking, data ->
-        requireUpcoming(booking, data)
-        val message = "Đã hủy đơn $code • $reason"
-        dao.updateBooking(booking.copy(status = Booking.CANCELLED, payload = gson.toJson(data.copy(services = data.services + message))))
-        alert(owner, "Giao dịch", "Đã hủy đơn", message, code)
-    }
+    suspend fun confirmPending(owner: Long, code: String) =
+        change(owner, code) { booking, data ->
+
+            // Bấm lại trên đơn đã xác nhận thì không cập nhật lần nữa.
+            if (booking.status == Booking.CONFIRMED) {
+                return@change
+            }
+
+            if (booking.status != Booking.PENDING) {
+                throw SkyException(
+                    null,
+                    "Chỉ có thể thanh toán đơn đang chờ thanh toán."
+                )
+            }
+
+            if (data.selections.any { it.flight.takeoff <= now() }) {
+                throw SkyException(
+                    null,
+                    "Chuyến bay đã đến giờ khởi hành. Không thể thanh toán."
+                )
+            }
+
+            val history = "Đã thanh toán mô phỏng và xác nhận đơn $code"
+
+            val updatedData = data.copy(
+                services = data.services + history
+            )
+
+            dao.updateBooking(
+                booking.copy(
+                    status = Booking.CONFIRMED,
+                    payload = gson.toJson(updatedData)
+                )
+            )
+
+            alert(
+                owner,
+                "Giao dịch",
+                "Đã xác nhận đặt vé",
+                history,
+                code
+            )
+        }
+
+    suspend fun cancel(owner: Long, code: String, reason: String) =
+        change(owner, code) { booking, data ->
+
+            when (booking.status) {
+                Booking.PENDING -> Unit
+
+                Booking.CONFIRMED -> requireUpcoming(booking, data)
+
+                else -> throw SkyException(
+                    null,
+                    "Đơn này không còn được phép hủy."
+                )
+            }
+
+            val history = "Đã hủy đơn $code • $reason"
+
+            dao.updateBooking(
+                booking.copy(
+                    status = Booking.CANCELLED,
+                    payload = gson.toJson(
+                        data.copy(services = data.services + history)
+                    )
+                )
+            )
+
+            alert(
+                owner,
+                "Giao dịch",
+                "Đã hủy đơn",
+                history,
+                code
+            )
+        }
 
     suspend fun checkIn(owner: Long, code: String, index: Int) = change(owner, code) { booking, data ->
         val selection = data.selections.getOrNull(index) ?: throw SkyException(null, "Không tìm thấy chặng bay.")

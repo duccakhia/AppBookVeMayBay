@@ -63,5 +63,12 @@
         <TextView android:id="@+id/total" style="@style/Sky.Text.Price" android:layout_width="match_parent" android:layout_height="wrap_content" />
         <Space android:layout_width="match_parent" android:layout_height="6dp" />
         <com.google.android.material.button.MaterialButton android:id="@+id/pay" style="@style/Sky.Button.Primary" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Thanh toán ngay  →" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/payLater"
+            style="@style/Sky.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Đặt chỗ, thanh toán sau" />
     </LinearLayout>
 </LinearLayout>
