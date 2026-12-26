@@ -205,6 +205,7 @@ private fun dayAndMonth(date: LocalDate): String = date.format(DateTimeFormatter
 class ResultsFragment : SkyFragment<FragmentResultsBinding>(FragmentResultsBinding::inflate) {
     private val index get() = arguments?.getInt("leg") ?: 0
     private data class ResultRow(val flight: Flight, val fare: Fare)
+    private var available: List<Flight> = emptyList()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun bind(state: Bundle?) {
@@ -219,6 +220,31 @@ class ResultsFragment : SkyFragment<FragmentResultsBinding>(FragmentResultsBindi
         ui.flightSearch.doAfterTextChanged {
             val query = it?.toString().orEmpty()
             if (query != model.filters.value.query) model.setFilters(model.filters.value.copy(query = query))
+        }
+        ui.chooseDestination.setOnClickListener {
+            val search = model.draft.value?.search ?: return@setOnClickListener
+            if (index != 0 && search.kind != TripKind.MULTI) {
+                message("Điểm đến chiều về là điểm đi của chiều đi.")
+                return@setOnClickListener
+            }
+            val leg = search.legs[index]
+            val airports = Catalog.airports.filter { it.code != leg.from }
+            pick("Chọn điểm đến", airports.map { it.label }) { position ->
+                model.changeDestination(index, airports[position].code)
+                ui.flightSearch.setText("")
+            }
+        }
+        ui.chooseFlight.setOnClickListener {
+            val flights = available.distinctBy { it.number }
+            if (flights.isEmpty()) {
+                message("Chưa có chuyến bay để chọn.")
+                return@setOnClickListener
+            }
+            pick("Chọn mã chuyến", listOf("Tất cả mã chuyến") + flights.map { "${it.number} · ${it.airline.name}" }) { position ->
+                ui.flightSearch.setText(if (position == 0) "" else flights[position - 1].number)
+                ui.flightSearch.setSelection(ui.flightSearch.text?.length ?: 0)
+                hideKeyboard()
+            }
         }
         ui.filter.setOnClickListener { go(R.id.filters, bundleOf("leg" to index)) }
         ui.sort.setOnClickListener {
@@ -238,6 +264,7 @@ class ResultsFragment : SkyFragment<FragmentResultsBinding>(FragmentResultsBindi
             if (leg == null) flowOf(Triple(draft, filter, emptyList<Flight>()))
             else model.availableFlights(leg).combine(flowOf(filter)) { flights, active -> Triple(draft, active, flights) }
         }) { (draft, filter, flights) ->
+            available = flights
             if (draft == null || index !in draft.search.legs.indices) {
                 error(ui.empty, "Phiên tìm kiếm đã hết. Hãy tìm lại chuyến bay.")
                 ui.emptyActions.isVisible = true
@@ -249,6 +276,7 @@ class ResultsFragment : SkyFragment<FragmentResultsBinding>(FragmentResultsBindi
                 else if (draft.search.kind == TripKind.RETURN) if (index == 0) "CHIỀU ĐI" else "CHIỀU VỀ"
                 else "CHẶNG ${index + 1}/${draft.search.legs.size}"
             ui.route.text = "${Catalog.airport(leg.from).label} → ${Catalog.airport(leg.to).label}"
+            ui.chooseDestination.text = "Đến: ${Catalog.airport(leg.to).code}"
             ui.subtitle.text = "${leg.date.dateLabel()} · ${draft.search.count} khách · ${draft.search.cabin.label}"
             ui.filter.text = if (filter.active == 0) "Bộ lọc" else "Bộ lọc (${filter.active})"
             ui.filter.selected(filter.active > 0)

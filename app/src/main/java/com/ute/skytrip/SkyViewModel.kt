@@ -157,6 +157,18 @@ class SkyViewModel(application: Application, private val handle: SavedStateHandl
         }
     }
 
+    fun changeDestination(index: Int, code: String) {
+        val current = draft.value ?: return
+        val search = current.search
+        if (index != 0 && search.kind != TripKind.MULTI) return
+        val updated = if (index == 0) search.copy(outbound = search.outbound.copy(to = code))
+            else search.copy(second = search.second.copy(to = code))
+        if (updated.errors().isNotEmpty()) return
+        editSearch { updated }
+        setDraft(current.copy(search = updated, selected = current.selected.take(index), accepted = false, orderCode = null))
+        setFilters(FlightFilter())
+    }
+
     fun pickFlight(index: Int, flight: Flight, fare: Fare) {
         editDraft { current ->
             val previous = current.selected.getOrNull(index)?.takeIf { it.flight == flight && it.fare == fare }
