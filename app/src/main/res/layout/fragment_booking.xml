@@ -29,6 +29,14 @@
                 <Space android:layout_width="match_parent" android:layout_height="7dp" />
                 <com.google.android.material.button.MaterialButton android:id="@+id/share" style="@style/Sky.Button.Secondary" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chia sẻ thông tin vé" />
             </LinearLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/payPending"
+                style="@style/Sky.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="Thanh toán đơn đang chờ"
+                android:visibility="gone" />
             <Space android:layout_width="match_parent" android:layout_height="10dp" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" style="@style/Sky.Card" >
                 <TextView style="@style/Sky.Text.Subheading" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Dịch vụ chuyến bay" />

@@ -179,27 +179,56 @@ class SkyViewModel(application: Application, private val handle: SavedStateHandl
 
     fun clearPurchaseError() { if (!purchase.value.busy) _purchase.value = PurchaseState() }
 
-    fun pay(simulateSuccess: Boolean) {
+    fun pay(
+        simulateSuccess: Boolean,
+        payLater: Boolean = false
+    ) {
         val current = draft.value ?: return
+
         if (_purchase.value.busy || current.orderCode != null) return
-        if (!simulateSuccess) {
-            _purchase.value = PurchaseState(error = "Thanh toán mô phỏng bị từ chối. Bạn có thể chọn thành công rồi thử lại.")
+
+        if (!payLater && !simulateSuccess) {
+            _purchase.value = PurchaseState(
+                error = "Thanh toán mô phỏng bị từ chối. Bạn có thể chọn thành công rồi thử lại."
+            )
             return
         }
+
         val owner = user.value.owner
         _purchase.value = PurchaseState(busy = true)
+
         viewModelScope.launch {
             try {
-                val booking = repo.confirm(owner, current)
-                if (draft.value?.key == current.key) editDraft { it.copy(orderCode = booking.code) }
+                val initialStatus = if (payLater) {
+                    Booking.PENDING
+                } else {
+                    Booking.CONFIRMED
+                }
+
+                val booking = repo.confirm(
+                    owner = owner,
+                    draft = current,
+                    initialStatus = initialStatus
+                )
+
+                if (draft.value?.key == current.key) {
+                    editDraft { it.copy(orderCode = booking.code) }
+                }
+
                 _purchase.value = PurchaseState()
             } catch (cancel: CancellationException) {
                 throw cancel
             } catch (error: SkyException) {
-                _purchase.value = PurchaseState(error = error.message, field = error.field)
+                _purchase.value = PurchaseState(
+                    error = error.message,
+                    field = error.field
+                )
             } catch (error: Exception) {
                 android.util.Log.e("SkyTrip", "Purchase failed", error)
-                _purchase.value = PurchaseState(error = "Chưa thể lưu đơn. Hãy thử lại.")
+
+                _purchase.value = PurchaseState(
+                    error = "Chưa thể lưu đơn. Hãy thử lại."
+                )
             }
         }
     }

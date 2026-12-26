@@ -77,7 +77,10 @@ data class RouteEntity(@PrimaryKey(autoGenerate = true) val id: Long = 0, val fr
 data class ManagedFlight(@PrimaryKey(autoGenerate = true) val id: Long = 0, val flightNumber: String, val airlineCode: String,
                          val routeId: Long, val departure: String, val arrival: String, val price: Long,
                          val totalSeats: Int, val status: String = "ACTIVE") {
-    companion object { const val ACTIVE = "ACTIVE"; const val CANCELLED = "CANCELLED"; const val INACTIVE = "INACTIVE" }
+    companion object {
+        const val ACTIVE = "ACTIVE"
+        const val INACTIVE = "INACTIVE"
+    }
 }
 
 @Entity(tableName = "activity_logs", indices = [Index("actorId"), Index("createdAt"), Index(value = ["targetType", "targetId"])], foreignKeys = [
@@ -136,6 +139,7 @@ data class Booking(
     val payload: String
 ) {
     companion object {
+        const val PENDING = "PENDING"
         const val CONFIRMED = "CONFIRMED"
         const val CANCELLED = "CANCELLED"
         const val REFUNDED = "REFUNDED"
@@ -246,7 +250,7 @@ interface SkyDao {
     suspend fun booking(owner: Long, code: String): Booking?
     @Query("SELECT * FROM bookings WHERE owner = :owner AND code = :code")
     fun watchBooking(owner: Long, code: String): Flow<Booking?>
-    @Query("SELECT * FROM bookings WHERE status = 'CONFIRMED'")
+    @Query("""SELECT * FROM bookings WHERE status IN ('PENDING', 'CONFIRMED')""")
     suspend fun activeBookings(): List<Booking>
     @Query("SELECT * FROM bookings WHERE attempt = :attempt")
     suspend fun fromAttempt(attempt: String): Booking?

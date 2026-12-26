@@ -267,10 +267,16 @@ fun LinearLayout.showPrice(price: Price, total: Boolean = true) {
 }
 
 fun status(booking: Booking, data: TicketData): String = when {
+    booking.status == Booking.PENDING -> "Chờ thanh toán"
     booking.status == Booking.CANCELLED -> "Đã hủy"
     booking.status == Booking.REFUNDED -> "Đã hoàn vé"
-    data.selections.last().flight.landing <= now() -> "Đã hoàn thành"
-    else -> "Đã xác nhận"
+
+    booking.status == Booking.CONFIRMED &&
+            data.selections.last().flight.landing <= now() -> "Đã hoàn thành"
+
+    booking.status == Booking.CONFIRMED -> "Đã xác nhận"
+
+    else -> "Không xác định"
 }
 
 fun ticketText(booking: Booking, data: TicketData): String = buildString {

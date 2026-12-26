@@ -24,8 +24,14 @@ import java.util.Locale
 
 private enum class TripTab { UPCOMING, COMPLETED, CANCELLED }
 private fun Booking.tab(data: TicketData) = when {
-    status != Booking.CONFIRMED -> TripTab.CANCELLED
-    data.selections.last().flight.landing <= now() -> TripTab.COMPLETED
+    status == Booking.PENDING -> TripTab.UPCOMING
+
+    status == Booking.CANCELLED ||
+            status == Booking.REFUNDED -> TripTab.CANCELLED
+
+    data.selections.last().flight.landing <= now() ->
+        TripTab.COMPLETED
+
     else -> TripTab.UPCOMING
 }
 
@@ -110,6 +116,7 @@ class BookingFragment : SkyFragment<FragmentBookingBinding>(FragmentBookingBindi
                 ui.status.text = "ĐANG TẢI"
                 ui.note.text = "Chưa tìm thấy đơn trong tài khoản hiện tại."
                 ui.ticketActions.isVisible = false
+                ui.payPending.isVisible = false
                 for (button in listOf(ui.checkIn, ui.change, ui.addingBag, ui.refund, ui.cancel)) button.isEnabled = false
                 return@watch
             }
@@ -131,6 +138,24 @@ class BookingFragment : SkyFragment<FragmentBookingBinding>(FragmentBookingBindi
         ui.history.text = data.services.asReversed().joinToString("\n\n").ifBlank { "Đơn đã ghi nhận trên thiết bị." }
         val live = booking.status == Booking.CONFIRMED
         val canManage = repo.canManage(booking, data)
+        val pending = booking.status == Booking.PENDING
+
+        ui.payPending.isVisible = pending
+        ui.payPending.isEnabled = pending &&
+                data.selections.all { it.flight.takeoff > now() }
+
+        ui.payPending.setOnClickListener {
+            confirm(
+                "Xác nhận thanh toán mô phỏng",
+                "Thanh toán ${data.price.total.vnd()} cho đơn $code?",
+                "Thanh toán"
+            ) {
+                execute(ui.payPending) {
+                    repo.confirmPending(owner, code)
+                    message("Thanh toán thành công. Đơn đã được xác nhận.")
+                }
+            }
+        }
         val choices = data.selections.indices.filter { it in data.checkedIn || repo.checkInOpen(data.selections[it].flight) }
         ui.ticketActions.isVisible = live
         ui.ticket.setOnClickListener { go(R.id.ticket, bundleOf("code" to code)) }
@@ -152,8 +177,8 @@ class BookingFragment : SkyFragment<FragmentBookingBinding>(FragmentBookingBindi
                 }
             }
         }
-        ui.cancel.isVisible = live
-        ui.cancel.isEnabled = canManage
+        ui.cancel.isVisible = live || pending
+        ui.cancel.isEnabled = canManage || pending
         ui.cancel.setOnClickListener {
             chooseReason("Lý do hủy đơn", listOf("Thay đổi kế hoạch di chuyển", "Đặt nhầm thông tin", "Lý do khác")) { reason ->
                 confirm("Hủy đơn đặt chỗ?", "Hủy toàn bộ hành trình $code và giải phóng chỗ. Giá trị hoàn tiền của thao tác hủy là 0 ₫.",
@@ -163,6 +188,8 @@ class BookingFragment : SkyFragment<FragmentBookingBinding>(FragmentBookingBindi
             }
         }
         ui.eligibility.text = when {
+            pending ->
+                "Đơn đang chờ thanh toán. Bạn có thể thanh toán để xác nhận hoặc hủy đơn."
             !live -> "Đơn đã kết thúc. Xem lịch sử cập nhật bên dưới."
             data.checkedIn.isNotEmpty() -> "Hành trình đã check-in một phần hoặc toàn bộ. Có thể xem lại thẻ lên máy bay."
             !canManage -> "Đổi, hủy và hoàn vé đóng trước giờ bay 60 phút. Check-in mở từ 24 giờ đến 60 phút trước khi bay."
